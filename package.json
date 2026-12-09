@@ -29,7 +29,7 @@
     "eslint-config-expo": "~57.0.2",
     "start-server-and-test": "^3.0.13",
     "typescript": "~6.0.3",
-    "ws": "^8.22.0"
+    "ws": "^8.23.2"
   },
   "scripts": {
     "start": "expo start",
