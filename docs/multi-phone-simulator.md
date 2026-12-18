@@ -94,7 +94,7 @@ The phone owns the setting and tells dispatch on every connect (`setDriving`), s
 
 ### Pricing policy
 
-There's no real pricing model yet, so the auction is driven by a configurable **policy**. Prices are multiples of the rider's quote:
+The rider's quote comes from the pricing model ([`pricing.md`](pricing.md)); how the auction moves from there is a configurable **policy**. Prices are multiples of the quote:
 
 | Field             | Meaning                                                                  | Default   |
 | ----------------- | ------------------------------------------------------------------------ | --------- |
