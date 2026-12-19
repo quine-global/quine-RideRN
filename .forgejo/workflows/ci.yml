@@ -40,9 +40,3 @@ jobs:
       - run: npx cypress verify
       # Starts dispatch and the web dev server, runs every normal-speed scenario.
       - run: npm run e2e
-      - if: failure()
-        uses: https://forge.in.quineglobal.com/quine-global/mirror-actions-upload-artifact@v3
-        with:
-          name: cypress-screenshots
-          path: cypress/screenshots
-          if-no-files-found: ignore
