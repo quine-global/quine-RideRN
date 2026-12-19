@@ -23,6 +23,15 @@ export function RideOptions({ route, quote, loading, selectedId, onSelect, onCon
     );
   }
 
+  if (quote.market === null) {
+    return (
+      <View style={[styles.sheet, styles.loading]} testID="outside-markets">
+        <Text style={styles.optionName}>Rides aren’t available here yet</Text>
+        <Text style={[styles.muted, styles.center]}>RideRN doesn’t serve your pickup location. Try again from a city we serve.</Text>
+      </View>
+    );
+  }
+
   // Only ride types priced in this city.
   const available = RIDE_TYPES.filter((ride) => quote.fares[ride.id] !== undefined);
   const selected = available.find((r) => r.id === selectedId) ?? available[0];
@@ -82,6 +91,7 @@ const styles = StyleSheet.create({
     elevation: 12,
   },
   loading: { alignItems: 'center', gap: 8, paddingVertical: 32 },
+  center: { textAlign: 'center' },
   surge: { backgroundColor: '#eaf1ff', color: '#1d4ed8', padding: 8, borderRadius: 8, overflow: 'hidden', textAlign: 'center', marginBottom: 6, fontWeight: '500' },
   tripMeta: { textAlign: 'center', color: '#555', marginBottom: 8, fontWeight: '500' },
   option: {

@@ -31,6 +31,11 @@ export type Quote = {
   id: string;
   /** The destination this quote is for, so a stale quote is never shown for a new one. */
   destinationId: string;
+  /**
+   * The market whose rate cards priced this quote, or null when the pickup is outside every
+   * market: then `fares` is empty and no ride can be booked.
+   */
+  market: string | null;
   /** The surge multiplier in the pickup's zone when quoted; 1 means none. */
   surge: number;
   expiresAt: number;
@@ -71,8 +76,11 @@ export type Market = { name: string; center: Coord; radiusKm: number };
 
 export type PricingConfig = {
   markets: Record<string, Market>;
-  /** For pickups outside every market, so the app still prices rides anywhere in development. */
-  defaultMarket: string;
+  /**
+   * The market whose rate cards price pickups outside every market, or null to refuse them.
+   * Setting one keeps the app usable in development wherever you are.
+   */
+  defaultMarket: string | null;
   /** Rate cards by market id, then ride type id. A ride type without a card isn't offered there. */
   rateCards: Record<string, Record<string, RateCard>>;
   surge: SurgeConfig;
@@ -84,7 +92,7 @@ export type PricingConfig = {
 /** Partial pricing settings, merged over the defaults (per city and ride type for rates). */
 export type PricingOverrides = {
   markets?: Record<string, Market>;
-  defaultMarket?: string;
+  defaultMarket?: string | null;
   rateCards?: Record<string, Record<string, Partial<RateCard>>>;
   surge?: Partial<SurgeConfig>;
   driverShare?: number;

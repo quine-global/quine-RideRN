@@ -164,6 +164,7 @@ What each driver sees after a ride is decided:
 | `offer-interrupts-driving`          | A request interrupts a waiting driver and a driver mid-ride; mid-ride, the directions keep running and accepting queues the ride; completing the trip moves on to it. |
 | `base-rates`                        | Quotes follow San Francisco's rate cards, and the driver sees and earns their 75% share. |
 | `fairbanks-rates`                   | A rider in Fairbanks gets Fairbanks prices (Comfort from Anchorage, no Black). |
+| `outside-markets`                   | A rider outside every market (Anchorage) gets no prices and can't book; with `defaultMarket: 'sf'` they get San Francisco's. |
 | `surge-pricing`                     | Prices surge where requests outnumber drivers, drop when another driver starts driving there, and don't reach other zones. |
 | `ride-queue-limit`                  | A driver can queue one ride behind the current one; when full they're skipped, and completing a trip lets them back in. |
 | `mocked-location`                   | A phone placed at Union Square uses that position for search, routing and its pickup, with no location prompt. |
@@ -293,7 +294,7 @@ The hook is `window.__dispatchLink` (`hold()`, `release()`, `held`), set on each
 
 | Screen              | IDs                                                                                     |
 | ------------------- | --------------------------------------------------------------------------------------- |
-| Home / search       | `where-to`, `destination-input`, `clear-destination`, `confirm-ride`, `price-<rideTypeId>`, `surge-notice`, `dispatch-error`  |
+| Home / search       | `where-to`, `destination-input`, `clear-destination`, `confirm-ride`, `price-<rideTypeId>`, `surge-notice`, `outside-markets`, `dispatch-error`  |
 | Rider: finding      | `ride-status`, `round-price`, `round-number`, `cancel-request`, `ride-fare`, `fare-vs-quote`, `matched-driver`, `driver-name`, `driver-finishing`, `unmatched-back` |
 | Rider: trip done    | `ride-status` ("You've arrived"), `trip-done`                                            |
 | Driver              | `driver-offline`, `start-driving`, `stop-driving`, `driver-waiting`, `driver-navigation`, `nav-heading`, `nav-instruction`, `next-job`, `driver-status` (`Connecting…` / `Offline` / `Driving`), `driver-error`, `driver-result`, `offer-sheet`, `offer`, `offer-round`, `offer-destination`, `offer-earnings`, `offer-price`, `offer-passed`, `accept-offer`, `decline-offer`, `driver-job`, `job-earnings`, `job-fare`, `complete-trip` |

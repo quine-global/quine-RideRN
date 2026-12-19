@@ -64,7 +64,7 @@ A market is a center and a radius; a pickup uses the rate cards of the nearest m
 | `sf` San Francisco | 37.7749, −122.4194 | 60 km |
 | `fairbanks` Fairbanks | 64.8378, −147.7164 | 60 km (includes North Pole and Fort Wainwright) |
 
-The default market is San Francisco, so pickups anywhere else (Anchorage included) get San Francisco prices; that keeps the app usable in development wherever you are. A launch would rather refuse pickups outside its markets.
+There's no default market, so a pickup outside every market (Anchorage, say) is refused: its quote has no prices (`market: null`), the rider sees "Rides aren't available here yet", and booking is rejected. To develop from somewhere else, start dispatch with a pricing file that sets one, e.g. `{ "defaultMarket": "sf" }`, and pickups outside every market get San Francisco prices.
 
 ### Surge
 
@@ -82,7 +82,7 @@ Everything above is a setting, since the right values depend on the market:
 
 | Setting | Default |
 | --- | --- |
-| `markets`, `defaultMarket` | San Francisco and Fairbanks; default `sf` |
+| `markets`, `defaultMarket` | San Francisco and Fairbanks; no default (`null`: refuse pickups outside them) |
 | `rateCards` | `{ sf: { x, comfort, xl, black }, fairbanks: { x, comfort, xl } }` |
 | `surge` | `{ enabled: true, zoneSizeDegrees: 0.02, intervalMs: 60000, demandWindowMs: 600000, threshold: 1, sensitivity: 0.5, step: 0.1, maxMultiplier: 3 }` |
 | `driverShare` | `0.75` |
@@ -92,4 +92,4 @@ Everything above is a setting, since the right values depend on the market:
 - **Per test:** `POST /test/reset` with `{ "pricing": { ... } }`, or `cy.resetDispatch({ pricing, rates })`.
 - **By market:** add a `markets` entry and its `rateCards`; `marketFor(pickup)` picks it for pickups in range.
 
-Tests default to a simple UberX card (`TEST_PRICING` in `cypress/support/e2e.ts`: $2.50 + $0.85/min, so the fixture trip is exactly $11.00) with surge off, so auction scenarios don't depend on the real rates. The `base-rates`, `fairbanks-rates` and `surge-pricing` scenarios cover the real cards, markets and surge.
+Tests default to a simple UberX card (`TEST_PRICING` in `cypress/support/e2e.ts`: $2.50 + $0.85/min, so the fixture trip is exactly $11.00) with surge off, so auction scenarios don't depend on the real rates. Tests also pin `defaultMarket` to `null`, whatever the server was started with. The `base-rates`, `fairbanks-rates`, `outside-markets` and `surge-pricing` scenarios cover the real cards, markets and surge.

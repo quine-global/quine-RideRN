@@ -40,7 +40,9 @@ const MARKETS: Record<string, Market> = {
 
 export const DEFAULT_PRICING: PricingConfig = {
   markets: MARKETS,
-  defaultMarket: 'sf',
+  // Pickups outside every market aren't served. Set 'sf' in a PRICING_FILE to price them
+  // as San Francisco while developing somewhere else.
+  defaultMarket: null,
   rateCards: { sf: SAN_FRANCISCO, fairbanks: FAIRBANKS },
   surge: {
     enabled: true,
@@ -72,7 +74,8 @@ export function mergePricing(base: PricingConfig, overrides: PricingOverrides = 
   }
   return {
     markets: { ...base.markets, ...overrides.markets },
-    defaultMarket: overrides.defaultMarket ?? base.defaultMarket,
+    // null is a real setting (refuse pickups outside every market), so only undefined falls back.
+    defaultMarket: overrides.defaultMarket === undefined ? base.defaultMarket : overrides.defaultMarket,
     rateCards,
     surge: { ...base.surge, ...overrides.surge },
     driverShare: overrides.driverShare ?? base.driverShare,
@@ -92,7 +95,7 @@ export function validatePricing(p: PricingConfig): string | null {
     if (!p.rateCards[id]) return `markets.${id} has no rate cards`;
     if (!(market.radiusKm > 0)) return `markets.${id}.radiusKm must be more than 0`;
   }
-  if (!p.markets[p.defaultMarket]) return `defaultMarket "${p.defaultMarket}" isn't one of the markets`;
+  if (p.defaultMarket !== null && !p.markets[p.defaultMarket]) return `defaultMarket "${p.defaultMarket}" isn't one of the markets`;
   if (!(p.driverShare > 0 && p.driverShare <= 1)) return 'driverShare must be more than 0 and at most 1';
   if (!(p.quoteTtlMs > 0)) return 'quoteTtlMs must be more than 0';
   const s = p.surge;
@@ -102,8 +105,11 @@ export function validatePricing(p: PricingConfig): string | null {
   return null;
 }
 
-/** The market whose rate cards apply to a pickup: the nearest one in range, else the default. */
-export function marketFor(pickup: Coord, pricing: PricingConfig): string {
+/**
+ * The market whose rate cards apply to a pickup: the nearest one in range, else the default
+ * market, else null (not served).
+ */
+export function marketFor(pickup: Coord, pricing: PricingConfig): string | null {
   let best: { id: string; km: number } | null = null;
   for (const [id, market] of Object.entries(pricing.markets)) {
     const km = distanceKm(pickup, market.center);

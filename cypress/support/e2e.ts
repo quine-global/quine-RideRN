@@ -120,6 +120,8 @@ export const TEST_POLICY: AuctionPolicy = {
  * depend on how many requests a scenario makes. Drivers earn the default 75%.
  */
 export const TEST_PRICING: PricingOverrides = {
+  // Pinned, so tests don't depend on a PRICING_FILE the server was started with.
+  defaultMarket: null,
   rateCards: { sf: { x: { baseFare: 2.5, perMile: 0, perMinute: 0.85, bookingFee: 0, minimumFare: 7 } } },
   surge: { enabled: false },
 };
@@ -134,6 +136,7 @@ Cypress.Commands.add('resetDispatch', ({ policy: policyOverrides = {}, pricing: 
   const policy = { ...TEST_POLICY, ...policyOverrides };
   policy.roundDurationMs = scaled(policy.roundDurationMs);
   const pricing: PricingOverrides = {
+    defaultMarket: pricingOverrides.defaultMarket === undefined ? TEST_PRICING.defaultMarket : pricingOverrides.defaultMarket,
     rateCards: { ...(rates === 'test' ? TEST_PRICING.rateCards : {}), ...pricingOverrides.rateCards },
     surge: { ...TEST_PRICING.surge, ...pricingOverrides.surge },
     driverShare: pricingOverrides.driverShare,

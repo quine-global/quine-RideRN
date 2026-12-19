@@ -177,14 +177,17 @@ function surgeIn(zone: string): number {
 }
 
 function quote(riderId: string, request: QuoteRequest): StoredQuote {
-  const surge = surgeIn(zoneOf(request.pickup, pricing.surge));
-  const cards = pricing.rateCards[marketFor(request.pickup, pricing)];
+  const market = marketFor(request.pickup, pricing);
+  // Outside every market: an empty quote, so the rider sees we don't serve their pickup.
+  const surge = market ? surgeIn(zoneOf(request.pickup, pricing.surge)) : 1;
+  const cards = market ? pricing.rateCards[market] : {};
   const fares = Object.fromEntries(
     Object.entries(cards).map(([type, card]) => [type, fareFor(card, request.distanceMeters, request.durationSeconds, surge)]),
   );
   const stored: StoredQuote = {
     id: `quote-${nextQuoteId++}`,
     destinationId: request.destination.id,
+    market,
     surge,
     expiresAt: Date.now() + pricing.quoteTtlMs,
     fares,
@@ -247,7 +250,7 @@ function snapshotFor(profile: DeviceProfile): Snapshot {
   if (profile.role === 'rider') {
     const ride = riderRide(profile.id);
     const q = latestQuote(profile.id);
-    const quoteView = q ? { id: q.id, destinationId: q.destinationId, surge: q.surge, expiresAt: q.expiresAt, fares: q.fares } : null;
+    const quoteView = q ? { id: q.id, destinationId: q.destinationId, market: q.market, surge: q.surge, expiresAt: q.expiresAt, fares: q.fares } : null;
     if (!ride) return { role: 'rider', ride: null, quote: quoteView };
     const round = currentRound(ride);
     const driver = ride.winnerId ? driverProfile(ride.winnerId) : null;
@@ -346,6 +349,7 @@ function requestRide(riderId: string, quoteId: string, rideTypeId: string): Ride
     if (latest) quote(riderId, latest.request);
     throw new DispatchError('Prices have changed. Check the new price and try again.');
   }
+  if (q.market === null) throw new DispatchError('Rides aren’t available from your pickup location yet');
   const quotedFare = q.fares[rideTypeId];
   if (!(quotedFare > 0)) throw new DispatchError('That ride type isn’t available here');
   const request: RideRequest = { ...q.request, rideTypeId, quotedFare, surge: q.surge };
