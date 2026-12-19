@@ -1,0 +1,48 @@
+# Checks every push and pull request (Dependabot's included): dependencies
+# fit the Expo SDK, typecheck, lint, and the multi-phone Cypress scenarios
+# (docs/multi-phone-simulator.md).
+#
+# ubuntu-latest jobs run in quine-global/ci-image (node:24-bookworm plus a
+# few tools, as root), so Cypress's system libraries and Xvfb come from apt.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Our pull mirror of code.forgejo.org/actions/checkout.
+      - uses: https://forge.in.quineglobal.com/quine-global/mirror-actions-checkout@v4
+      - run: npm ci --no-audit --no-fund
+        env:
+          CYPRESS_INSTALL_BINARY: "0"
+      # Fails when a package isn't the version the installed Expo SDK expects,
+      # e.g. a Dependabot bump to the next SDK's expo-constants.
+      - run: npx expo install --check
+      - run: npx tsc --noEmit
+      - run: npx expo lint
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: https://forge.in.quineglobal.com/quine-global/mirror-actions-checkout@v4
+      # What Cypress needs on Debian (docs.cypress.io, Linux prerequisites).
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            libgtk-3-0 libgbm1 libnotify4 libnss3 libxss1 libasound2 libxtst6 xauth xvfb
+      - run: npm ci --no-audit --no-fund
+      - run: npx cypress verify
+      # Starts dispatch and the web dev server, runs every normal-speed scenario.
+      - run: npm run e2e
+      - if: failure()
+        uses: https://forge.in.quineglobal.com/quine-global/mirror-actions-upload-artifact@v3
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
+          if-no-files-found: ignore
