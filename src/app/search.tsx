@@ -90,9 +90,9 @@ export default function SearchScreen() {
         data={data}
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
-        ListHeaderComponent={showingRecent && recent.length > 0 ? <Text style={styles.sectionTitle}>Recent</Text> : null}
+        ListHeaderComponent={showingRecent && recent.length > 0 ? <Text style={styles.sectionTitle}>Recent</Text> : undefined}
         ListEmptyComponent={
-          !loading && !error && !showingRecent ? <Text style={styles.message}>No places found for “{trimmed}”.</Text> : null
+          !loading && !error && !showingRecent ? <Text style={styles.message}>No places found for “{trimmed}”.</Text> : undefined
         }
         renderItem={({ item }) => (
           <Pressable style={({ pressed }) => [styles.result, pressed && styles.pressed]} onPress={() => choose(item)}>

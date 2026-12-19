@@ -29,7 +29,7 @@ export default function TripsScreen() {
             <Text style={styles.emptyTitle}>No trips yet</Text>
             <Text style={styles.emptyText}>Your completed rides will show up here.</Text>
           </View>
-        ) : null
+        ) : undefined
       }
     />
   );
