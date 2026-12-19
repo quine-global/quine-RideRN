@@ -3,13 +3,17 @@
 
 import { defineConfig } from 'cypress';
 
+// scripts/e2e.sh's ports; CI picks its own so jobs on one host don't collide.
+const dispatchPort = process.env.E2E_DISPATCH_PORT ?? '8787';
+const webPort = process.env.E2E_WEB_PORT ?? '8090';
+
 export default defineConfig({
   // Readable from specs via Cypress.expose().
-  expose: { dispatchUrl: 'http://localhost:8787' },
+  expose: { dispatchUrl: `http://localhost:${dispatchPort}` },
   e2e: {
     // A dedicated Expo dev server (npm run sim:web), which also serves the simulator page
     // (public/sim.html). It's kept off 8081 so it never collides with your everyday dev server.
-    baseUrl: 'http://localhost:8090',
+    baseUrl: `http://localhost:${webPort}`,
     // Wide enough to show several phones side by side.
     viewportWidth: 1900,
     viewportHeight: 900,

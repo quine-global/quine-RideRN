@@ -44,7 +44,12 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
             libgtk-3-0t64 libgbm1 libnotify4 libnss3 libxss1 libasound2t64 libxtst6 xauth xvfb
-      - run: npm ci --no-audit --no-fund
+      # Once more if it fails: the Cypress binary download is sometimes cut off.
+      - run: npm ci --no-audit --no-fund || npm ci --no-audit --no-fund
       - run: npx cypress verify
-      # Starts dispatch and the web dev server, runs every normal-speed scenario.
-      - run: npm run e2e
+      # Starts dispatch and the web dev server, runs every normal-speed scenario. Jobs
+      # share the runner's network, so each picks its own ports.
+      - run: |
+          export E2E_DISPATCH_PORT=$((20000 + RANDOM % 10000))
+          export E2E_WEB_PORT=$((E2E_DISPATCH_PORT + 10000))
+          npm run e2e

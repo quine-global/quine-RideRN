@@ -173,7 +173,7 @@ Cypress.Commands.add('openPhones', (phones) => {
       .map(([key, value]) => `${key}=${value}`);
     return [p.role, p.id, p.name, ...extras].map((part) => encodeURIComponent(String(part))).join(':');
   });
-  cy.visit(`/sim.html?phones=${encodeURIComponent(specs.join(','))}`);
+  cy.visit(`/sim.html?phones=${encodeURIComponent(specs.join(','))}&dispatch=${encodeURIComponent(dispatchUrl())}`);
 
   // The first load can wait on Metro compiling the web bundle.
   cy.wrap(null, { log: false, timeout: 120_000 }).should(() => {
