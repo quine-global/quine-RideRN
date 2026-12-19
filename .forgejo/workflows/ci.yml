@@ -2,8 +2,10 @@
 # fit the Expo SDK, typecheck, lint, and the multi-phone Cypress scenarios
 # (docs/multi-phone-simulator.md).
 #
-# ubuntu-latest jobs run in quine-global/ci-image (node:24-bookworm plus a
-# few tools, as root), so Cypress's system libraries and Xvfb come from apt.
+# ubuntu-latest jobs run in quine-global/ci-image (node:24-bookworm, as
+# root). e2e runs in Node 24 on Debian trixie instead: Cypress 16 needs a
+# newer libstdc++ (GLIBCXX_3.4.32) than bookworm's. Its system libraries and
+# Xvfb come from apt.
 name: CI
 
 on:
@@ -22,12 +24,18 @@ jobs:
           CYPRESS_INSTALL_BINARY: "0"
       # Fails when a package isn't the version the installed Expo SDK expects,
       # e.g. a Dependabot bump to the next SDK's expo-constants.
+      # Offline: against the installed expo package's bundledNativeModules.json,
+      # not Expo's API, which timed out from the runner.
       - run: npx expo install --check
+        env:
+          EXPO_OFFLINE: "1"
       - run: npx tsc --noEmit
       - run: npx expo lint
 
   e2e:
     runs-on: ubuntu-latest
+    container:
+      image: data.forgejo.org/oci/node:24-trixie
     timeout-minutes: 40
     steps:
       - uses: https://forge.in.quineglobal.com/quine-global/mirror-actions-checkout@v4
@@ -35,7 +43,7 @@ jobs:
       - run: |
           apt-get update
           apt-get install -y --no-install-recommends \
-            libgtk-3-0 libgbm1 libnotify4 libnss3 libxss1 libasound2 libxtst6 xauth xvfb
+            libgtk-3-0t64 libgbm1 libnotify4 libnss3 libxss1 libasound2t64 libxtst6 xauth xvfb
       - run: npm ci --no-audit --no-fund
       - run: npx cypress verify
       # Starts dispatch and the web dev server, runs every normal-speed scenario.
