@@ -1,4 +1,4 @@
-# Checks every push and pull request (Dependabot's included): dependencies
+# Checks main and every pull request (Dependabot's included): dependencies
 # fit the Expo SDK, typecheck, lint, and the multi-phone Cypress scenarios
 # (docs/multi-phone-simulator.md).
 #
@@ -8,8 +8,12 @@
 # Xvfb come from apt.
 name: CI
 
+# Pushes to main, and pull requests. Not pushes to other branches: a PR's
+# commits would each run twice, once as a push and once as the PR. A branch
+# without a pull request gets no CI until one is opened.
 on:
   push:
+    branches: [main]
   pull_request:
 
 # A newer push to a branch or pull request cancels the run still going for
