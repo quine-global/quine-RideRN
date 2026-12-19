@@ -8,4 +8,8 @@ const config = getDefaultConfig(__dirname);
 // rider and driver apps never serves the other app's config.
 config.cacheVersion = `${config.cacheVersion ?? ''}:app-variant=${process.env.APP_VARIANT === 'driver' ? 'driver' : 'rider'}`;
 
+// Fewer transform workers where memory is tight: CI's job containers get 2 GB, and
+// Metro's default (one worker per core) plus Cypress's browser doesn't fit.
+if (process.env.METRO_MAX_WORKERS) config.maxWorkers = Number(process.env.METRO_MAX_WORKERS);
+
 module.exports = config;

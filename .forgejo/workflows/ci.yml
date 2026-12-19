@@ -53,3 +53,6 @@ jobs:
           export E2E_DISPATCH_PORT=$((20000 + RANDOM % 10000))
           export E2E_WEB_PORT=$((E2E_DISPATCH_PORT + 10000))
           npm run e2e
+        env:
+          # Job containers are capped at 2 GB (petersweb-infra's runner config).
+          METRO_MAX_WORKERS: "2"
