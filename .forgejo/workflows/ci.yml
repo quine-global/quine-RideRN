@@ -12,6 +12,14 @@ on:
   push:
   pull_request:
 
+# A newer push to a branch or pull request cancels the run still going for
+# the older one: its result no longer matters, and e2e holds one of the
+# shared ubuntu-latest runner's three slots for up to 40 minutes. Every
+# commit on main gets its own group (its sha), so main always runs in full.
+concurrency:
+  group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
