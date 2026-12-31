@@ -6,7 +6,7 @@
     "@expo/metro-runtime": "~57.0.16",
     "@lottiefiles/dotlottie-react": "^0.13.5",
     "@react-native-async-storage/async-storage": "2.2.0",
-    "expo": "~57.0.34",
+    "expo": "~58.1.5",
     "expo-constants": "~57.0.19",
     "expo-linking": "~57.0.14",
     "expo-location": "~57.0.24",
